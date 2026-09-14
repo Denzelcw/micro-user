@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package account;
+option go_package = "account/contracts/account/go;account";
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "account_model.proto";
+import "pagination/pagination.proto";
+
+service Account {
+  rpc CreateUSer(CreateUserRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "account/api/v1/create_user",
+      body: "*"
+    };
+  }
+  rpc GetUser (GetUserRequest) returns (GetUsertResponse) {
+    option (google.api.http) = {
+      get: "account/api/v1/users/{user_id}"
+    };
+  }
+}
