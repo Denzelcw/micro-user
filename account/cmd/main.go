@@ -7,11 +7,14 @@ import (
 	"account/internal/repository"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	swaggerFiles "github.com/swaggo/files"
-	ginSwagger "github.com/swaggo/gin-swagger"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/health"
+	"google.golang.org/grpc/health/grpc_health_v1"
+	"google.golang.org/grpc/reflection"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -39,15 +42,34 @@ func main() {
 	repo := repository.NewRepository(db, &l)
 	_ = repo
 
-	router := gin.Default()
-	err = router.SetTrustedProxies([]string{"127.0.0.1"})
+	listenAddr := fmt.Sprintf("%s:%d", cfg.Host, cfg.Port)
+	lis, err := net.Listen("tcp", listenAddr)
 	if err != nil {
-		l.Error().Msgf("Error setting trusted proxies: %v", err)
+		l.Error().Msgf("Failed to listen on %s: %v", listenAddr, err)
 		return
 	}
-	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
-	router.GET("/ping", PingExampe)
-	router.Run(fmt.Sprintf(":%d", cfg.Port))
+
+	grpcServer := grpc.NewServer()
+
+	healthSrv := health.NewServer()
+	grpc_health_v1.RegisterHealthServer(grpcServer, healthSrv)
+	reflection.Register(grpcServer)
+
+	l.Info().Msgf("Serving gRPC on %s", listenAddr)
+	if err := grpcServer.Serve(lis); err != nil {
+		l.Error().Msgf("Failed to serve gRPC: %v", err)
+		return
+	}
+
+	//router := gin.Default()
+	//err = router.SetTrustedProxies([]string{"127.0.0.1"})
+	//if err != nil {
+	//	l.Error().Msgf("Error setting trusted proxies: %v", err)
+	//	return
+	//}
+	//router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	//router.GET("/ping", PingExampe)
+	//router.Run(fmt.Sprintf(":%d", cfg.Port))
 
 	l.Info().Msg("Starting server")
 }
