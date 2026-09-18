@@ -4,20 +4,30 @@ import (
 	_ "account/docs"
 	"account/internal/config"
 	"account/internal/logger"
+	_ "account/internal/migrations"
 	"account/internal/repository"
+	"account/internal/server"
+	"account/internal/service"
+	accountbp "contracts/account/go"
+	"database/sql"
 	"fmt"
 	"log"
 	"net"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/pressly/goose/v3"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/health"
 	"google.golang.org/grpc/health/grpc_health_v1"
 	"google.golang.org/grpc/reflection"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+
+	_ "github.com/lib/pq"
 )
+
+const migrationDir = "internal/migrations"
 
 // @title Account Service
 // @version 1.0
@@ -39,8 +49,31 @@ func main() {
 	}
 	l.Info().Msgf("Connected to database")
 
+	migrationConn, err := db.DB()
+	if migrationConn == nil {
+		l.Fatal().Err(err).Msg("db connection is nil")
+	}
+
+	dialect := string(goose.DialectPostgres)
+	if err := goose.SetDialect(dialect); err != nil {
+		l.Fatal().Err(err).Msgf("Failed to set migration dialect")
+	}
+
+	dbGoose, err := sql.Open(dialect, cfg.DBDsn)
+	if err != nil {
+		l.Fatal().Err(err).Msgf("Failed to create sql connection")
+	}
+
+	if err := goose.Up(dbGoose, migrationDir); err != nil {
+		l.Fatal().Err(err).Msgf("Failed to up mirations")
+	}
+
 	repo := repository.NewRepository(db, &l)
-	_ = repo
+	appService := service.New(repo, &l)
+	srv := server.New(appService, &l)
+
+	grpcServer := grpc.NewServer()
+	accountbp.RegisterAccountServer(grpcServer, srv)
 
 	listenAddr := fmt.Sprintf("%s:%d", cfg.Host, cfg.Port)
 	lis, err := net.Listen("tcp", listenAddr)
@@ -48,8 +81,6 @@ func main() {
 		l.Error().Msgf("Failed to listen on %s: %v", listenAddr, err)
 		return
 	}
-
-	grpcServer := grpc.NewServer()
 
 	healthSrv := health.NewServer()
 	grpc_health_v1.RegisterHealthServer(grpcServer, healthSrv)

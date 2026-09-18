@@ -7,27 +7,23 @@ docker-build:
 	docker build --network=host -t $(DOCKER_IMAGE) .
 
 gen: docker-build
-	docker run --rm -v $(abspath $(PROTO_ROOT)):/app $(DOCKER_IMAGE) \
+	docker run --rm -v $(abspath $(PROTO_ROOT)):/app -w /app $(DOCKER_IMAGE) \
 	sh -c '\
 	  set -e; \
 	  for dir in account pagination auth gateway transaction; do \
+	    files=$$(ls $$dir/*.proto 2>/dev/null || true); \
+	    if [ -z "$$files" ]; then \
+	      echo ">> $$dir: no .proto files, skipping"; \
+	      continue; \
+	    fi; \
 	    echo ">> Processing $$dir"; \
-	    mkdir -p /app/$$dir/go; \
-	    cd /app/$$dir; \
-	    for file in *.proto; do \
-	      if [ ! -f "$$file" ]; then \
-	        echo "   No .proto files found in $$dir, skipping..."; \
-	        continue; \
-	      fi; \
-	      echo "   Generating $$dir/$$file"; \
+	    for file in $$files; do \
+	      echo "   Generating $$file"; \
 	      protoc \
 	        -I . \
-	        -I /app \
 	        -I /usr/local/include/googleapis \
-	        --go_out=go \
-	        --go_opt=paths=source_relative \
-	        --go-grpc_out=go \
-	        --go-grpc_opt=paths=source_relative \
+	        --go_out=. --go_opt=module=contracts \
+	        --go-grpc_out=. --go-grpc_opt=module=contracts \
 	        $$file; \
 	    done; \
 	  done \

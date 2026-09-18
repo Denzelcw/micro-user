@@ -17,7 +17,7 @@ type Config struct {
 }
 
 func Load() (*Config, error) {
-	if err := godotenv.Load(); err != nil {
+	if err := godotenv.Load(".env", "../.env", "../../.env"); err != nil {
 		log.Println("Warning: no .env file found, using default environment variables")
 	}
 
