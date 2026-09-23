@@ -375,7 +375,7 @@ const file_account_account_service_proto_rawDesc = "" +
 	"\x04user\x18\x02 \x01(\v2\r.account.UserR\x04user2\x8e\x04\n" +
 	"\aAccount\x12g\n" +
 	"\n" +
-	"CreateUSer\x12\x1a.account.CreateUserRequest\x1a\x16.google.protobuf.Empty\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1aaccount/api/v1/create_user\x12d\n" +
+	"CreateUser\x12\x1a.account.CreateUserRequest\x1a\x16.google.protobuf.Empty\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1aaccount/api/v1/create_user\x12d\n" +
 	"\aGetUser\x12\x17.account.GetUserRequest\x1a\x18.account.GetUserResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1eaccount/api/v1/users/{user_id}\x12]\n" +
 	"\bGetUsers\x12\x18.account.GetUsersRequest\x1a\x19.account.GetUsersResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14account/api/v1/users\x12h\n" +
 	"\n" +
@@ -416,12 +416,12 @@ var file_account_account_service_proto_depIdxs = []int32{
 	8,  // 3: account.GetUsersResponse.users:type_name -> account.User
 	9,  // 4: account.GetUsersResponse.pagination:type_name -> pagination.Pagination
 	8,  // 5: account.UpdateUserRequest.user:type_name -> account.User
-	0,  // 6: account.Account.CreateUSer:input_type -> account.CreateUserRequest
+	0,  // 6: account.Account.CreateUser:input_type -> account.CreateUserRequest
 	1,  // 7: account.Account.GetUser:input_type -> account.GetUserRequest
 	3,  // 8: account.Account.GetUsers:input_type -> account.GetUsersRequest
 	5,  // 9: account.Account.DeleteUser:input_type -> account.DeleteUserRequest
 	6,  // 10: account.Account.UpdateUser:input_type -> account.UpdateUserRequest
-	10, // 11: account.Account.CreateUSer:output_type -> google.protobuf.Empty
+	10, // 11: account.Account.CreateUser:output_type -> google.protobuf.Empty
 	2,  // 12: account.Account.GetUser:output_type -> account.GetUserResponse
 	4,  // 13: account.Account.GetUsers:output_type -> account.GetUsersResponse
 	10, // 14: account.Account.DeleteUser:output_type -> google.protobuf.Empty

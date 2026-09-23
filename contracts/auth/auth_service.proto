@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package auth;
+option go_package = "contracts/auth/go;auth";
+
+import "google/protobuf/empty.proto";
+
+service Auth {
+  rpc Register(RegisterRequest) returns (google.protobuf.Empty);
+  rpc Login(LoginRequest) returns (TokerPair);
+  rpc Refresh(RefreshRequest) returns (TokerPair);
+  rpc Validate(ValidateRequest) returns (ValidateResponse);
+  rpc Logout(RefreshRequest) returns (google.protobuf.Empty);
+}
+
+message RegisterRequest {
+  string login = 1;
+  string email = 2;
+  string password = 3;
+}
+
+message LoginRequest {
+  string login_or_email = 1;
+  string password = 2;
+}
+
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+message ValidateRequest {
+  string access_token = 1;
+}
+
+message ValidateResponse {
+  uint64 user_id = 1;
+}
+
+message TokerPair {
+  string access_token = 1;
+  string refresh_token = 2;
+}

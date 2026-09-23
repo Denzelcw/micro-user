@@ -23,10 +23,10 @@ func New(accountService AccountService, log *zerolog.Logger) *Server {
 
 type AccountService interface {
 	CreateUser(context.Context, model.CreateUser) error
-	GetUser(ctx context.Context, userID uint64) (model.User, error)
-	GetUsers(ctx context.Context, lirnit int, offset int) ([]model.User, error)
-	DeleteUser(ctx context.Context, userID uint64) error
-	UpdateUser(ctx context.Context, userID uint64, user model.UpdateUser) error
+	GetUser(context.Context, uint64) (model.User, error)
+	GetUsers(context.Context, int, int) ([]model.User, error)
+	DeleteUser(context.Context, uint64) error
+	UpdateUser(context.Context, uint64, model.UpdateUser) error
 }
 
 func (s *Server) CreateUser(ctx context.Context, req *accountpb.CreateUserRequest) (*emptypb.Empty, error) {

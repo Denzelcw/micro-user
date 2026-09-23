@@ -80,9 +80,11 @@ func (r *Repository) DeleteUser(ctx context.Context, userId uint64) error {
 }
 
 func (r *Repository) UpdateUser(ctx context.Context, userId uint64, user model.UpdateUser) error {
+	repoUser := mapper.UpdateUserToRepoUser(user)
 	res := r.db.WithContext(ctx).
+		Model(&repomodel.User{}).
 		Where("id = ?", userId).
-		Updates(user)
+		Updates(repoUser)
 
 	if res.Error != nil {
 		r.log.Err(res.Error).Msg("failed to update user")

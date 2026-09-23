@@ -9,7 +9,7 @@ import "account/account_model.proto";
 import "pagination/pagination.proto";
 
 service Account {
-  rpc CreateUSer(CreateUserRequest) returns (google.protobuf.Empty) {
+  rpc CreateUser(CreateUserRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       post: "account/api/v1/create_user",
       body: "*"
