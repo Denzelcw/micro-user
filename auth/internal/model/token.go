@@ -21,3 +21,8 @@ func NewRefreshToken(userID uint64, token string, expiresAt time.Time) RefreshTo
 		CreatedAt: time.Now(),
 	}
 }
+
+type TokenPair struct {
+	AccessToken  string
+	RefreshToken string
+}

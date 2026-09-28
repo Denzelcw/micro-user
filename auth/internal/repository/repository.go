@@ -80,7 +80,7 @@ func (r *Repository) SaveRefreshToken(ctx context.Context, token model.RefreshTo
 	return nil
 }
 
-func (r *Repository) GetRefreshTokenBy(ctx context.Context, token string) (model.RefreshToken, error) {
+func (r *Repository) GetRefreshToken(ctx context.Context, token string) (model.RefreshToken, error) {
 	var refreshToken repomodel.RefreshToken
 	res := r.db.WithContext(ctx).
 		Model(&repomodel.RefreshToken{}).

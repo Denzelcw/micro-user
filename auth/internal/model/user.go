@@ -21,3 +21,14 @@ func NewUser(login, email, passwordHash string) User {
 		UpdatedAt:    now,
 	}
 }
+
+type Register struct {
+	Login    string
+	Email    string
+	Password string
+}
+
+type Login struct {
+	LoginOrEmail string
+	Password     string
+}
