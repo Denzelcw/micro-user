@@ -15,6 +15,6 @@ type User struct {
 	UpdatedAt  time.Time `gorm:"column:updated_at"`
 }
 
-func TableName() string {
+func (User) TableName() string {
 	return "users"
 }

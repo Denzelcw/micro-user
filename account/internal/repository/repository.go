@@ -8,9 +8,9 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/rs/zerolog"
 	"gorm.io/gorm"
-	"gorm.io/gorm/clause"
 )
 
 type Repository struct {
@@ -27,10 +27,10 @@ func NewRepository(db *gorm.DB, log *zerolog.Logger) *Repository {
 
 func (r *Repository) CreateUser(ctx context.Context, user model.User) error {
 	userRepo := mapper.UserToRepoUser(user)
-	res := r.db.WithContext(ctx).
-		Clauses(clause.OnConflict{UpdateAll: true}).
-		Create(&userRepo)
-	if res.Error != nil {
+	res := r.db.WithContext(ctx).Create(&userRepo)
+	if isUniqueViolation(res.Error) {
+		return model.ErrUserAlreadyExists
+	} else if res.Error != nil {
 		r.log.Err(res.Error).Msg("failed to save user")
 		return fmt.Errorf("failed to save user: %w", res.Error)
 	}
@@ -45,9 +45,10 @@ func (r *Repository) GetUser(ctx context.Context, userId uint64) (model.User, er
 		First(&user)
 
 	if errors.Is(res.Error, gorm.ErrRecordNotFound) {
-		return model.User{}, fmt.Errorf("user not found")
+		return model.User{}, model.ErrUserNotFound
 	} else if res.Error != nil {
 		r.log.Err(res.Error).Msg("failed to get user")
+		return model.User{}, fmt.Errorf("failed to get user: %w", res.Error)
 	}
 	return mapper.RepoUserToUser(user), nil
 }
@@ -59,10 +60,9 @@ func (r *Repository) GetUsers(ctx context.Context, limit, offset int) ([]model.U
 		Limit(limit).
 		Find(&users)
 
-	if errors.Is(res.Error, gorm.ErrRecordNotFound) {
-		return nil, fmt.Errorf("users not found")
-	} else if res.Error != nil {
+	if res.Error != nil {
 		r.log.Err(res.Error).Msg("failed to get users")
+		return nil, fmt.Errorf("failed to get users: %w", res.Error)
 	}
 	return mapper.RepoUsersToUsers(users), nil
 }
@@ -75,6 +75,9 @@ func (r *Repository) DeleteUser(ctx context.Context, userId uint64) error {
 	if res.Error != nil {
 		r.log.Err(res.Error).Msg("failed to delete user")
 		return fmt.Errorf("failed to delete user: %w", res.Error)
+	}
+	if res.RowsAffected == 0 {
+		return model.ErrUserNotFound
 	}
 	return nil
 }
@@ -90,5 +93,13 @@ func (r *Repository) UpdateUser(ctx context.Context, userId uint64, user model.U
 		r.log.Err(res.Error).Msg("failed to update user")
 		return fmt.Errorf("failed to update user: %w", res.Error)
 	}
+	if res.RowsAffected == 0 {
+		return model.ErrUserNotFound
+	}
 	return nil
+}
+
+func isUniqueViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23505"
 }

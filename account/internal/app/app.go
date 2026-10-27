@@ -52,7 +52,7 @@ func (a *App) Run(ctx context.Context) error {
 		return err
 	}
 
-	a.log.Info().Msg("gRPC server listening")
+	a.log.Info().Msgf("gRPC server listening on %s", listenAddr)
 
 	serverErrCh := make(chan error, 1)
 
@@ -82,6 +82,7 @@ func (a *App) runMigrations(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("failed to create sql connection: %w", err)
 	}
+	defer dbGoose.Close()
 
 	if err := goose.UpContext(ctx, dbGoose, migrationDir); err != nil {
 		return fmt.Errorf("failed to up mirations: %w", err)

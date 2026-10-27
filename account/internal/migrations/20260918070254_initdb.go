@@ -8,7 +8,7 @@ import (
 )
 
 func init() {
-	goose.AddNamedMigrationContext("20260918070254_initdb.go", upCreateUsersTable, upCreateUsersTable)
+	goose.AddNamedMigrationContext("20260918070254_initdb.go", upCreateUsersTable, downCreateUsersTable)
 }
 
 func upCreateUsersTable(ctx context.Context, tx *sql.Tx) error {

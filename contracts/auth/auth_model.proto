@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package auth;
+option go_package = "contracts/auth/go;auth";
+
+message TokenPair {
+  string access_token = 1;
+  string refresh_token = 2;
+}

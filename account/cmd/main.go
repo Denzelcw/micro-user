@@ -7,7 +7,11 @@ import (
 	"account/internal/logger"
 	_ "account/internal/migrations"
 	"context"
+	"errors"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/gin-gonic/gin"
 	_ "github.com/lib/pq"
@@ -19,7 +23,8 @@ import (
 // @host localhost:8080
 // BasePath /
 func main() {
-	ctx := context.Background()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 
 	cfg, err := config.Load()
 	if err != nil {
@@ -27,10 +32,10 @@ func main() {
 	}
 
 	l := logger.New(cfg)
-	
+
 	application := app.New(cfg, &l)
 
-	if err := application.Run(ctx); err != nil {
+	if err := application.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
 		l.Fatal().Err(err).Msg("application failed")
 	}
 }
